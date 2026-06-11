@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: codejet-online-judge
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    dockerCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /opt/render/project/src/data
+      - key: GEMINI_API_KEY
+        sync: false
+    disk:
+      name: codejet-data
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1
