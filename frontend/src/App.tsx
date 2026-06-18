@@ -8,10 +8,11 @@ import SubmissionHistory from "./components/SubmissionHistory";
 import Leaderboard from "./components/Leaderboard";
 import QuizList from "./components/QuizList";
 import QuizView from "./components/QuizView";
+import Labs from "./components/Labs";
 import { motion, AnimatePresence } from "motion/react";
 import { Activity, Braces, Cpu, Crosshair, Eye, EyeOff, Flame, Gauge, RadioTower, Shuffle, Sparkles, Target, Zap } from "lucide-react";
 
-type View = "problems" | "editor" | "submissions" | "leaderboard" | "quiz" | "quiz-view";
+type View = "problems" | "editor" | "submissions" | "leaderboard" | "quiz" | "quiz-view" | "labs" | "profile";
 
 const VIEW_LABELS: Record<View, string> = {
   problems: "Archive",
@@ -19,7 +20,9 @@ const VIEW_LABELS: Record<View, string> = {
   submissions: "Logs",
   leaderboard: "Rankings",
   quiz: "Quiz",
-  "quiz-view": "Live Quiz"
+  "quiz-view": "Live Quiz",
+  labs: "Labs",
+  profile: "Profile"
 };
 
 const DIFFICULTY_WEIGHT: Record<Problem["difficulty"], number> = {
@@ -32,6 +35,7 @@ export default function App() {
   const [view, setView] = useState<View>("problems");
   const [selectedProblemId, setSelectedProblemId] = useState<string | null>(null);
   const [selectedQuiz, setSelectedQuiz] = useState<any>(null);
+  const [activeLabFeature, setActiveLabFeature] = useState("overview");
   const [problems, setProblems] = useState<Problem[]>([]);
   const [solvedProblemIds, setSolvedProblemIds] = useState<string[]>([]);
   const [heartbeat, setHeartbeat] = useState(new Date());
@@ -109,6 +113,11 @@ export default function App() {
     openProblem(pool[index]);
   };
 
+  const openLabFeature = (feature: string) => {
+    setActiveLabFeature(feature);
+    setView("labs");
+  };
+
   if (!username.trim()) {
     return <Login onLogin={setUsername} />;
   }
@@ -132,6 +141,7 @@ export default function App() {
         view={view} 
         setView={setView} 
         username={username} 
+        onFeatureSelect={openLabFeature}
         onLogout={() => {
           localStorage.removeItem("codejet_username");
           setUsername("");
@@ -140,109 +150,111 @@ export default function App() {
       />
 
       <main className="container mx-auto px-4 py-8 md:py-12 max-w-7xl relative z-10">
-        <motion.aside
-          className="mb-8 border border-border bg-surface-elevated/70 px-4 py-3 backdrop-blur md:px-5"
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35 }}
-        >
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div className="flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-brand">
-              <RadioTower size={15} className="animate-pulse" />
-              Live Feed
-            </div>
-            <div className="grid gap-2 text-[10px] font-bold uppercase tracking-widest text-text-secondary sm:grid-cols-2 lg:grid-cols-4">
-              {liveFeed.map((item, index) => (
-                <motion.span
-                  key={item}
-                  className="flex items-center gap-2"
-                  initial={{ opacity: 0, x: -8 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                >
-                  <span className="h-1.5 w-1.5 bg-brand shadow-[0_0_12px_rgba(207,247,94,0.9)]" />
-                  {item}
-                </motion.span>
-              ))}
-            </div>
-          </div>
-        </motion.aside>
-
-        <MissionDeck
-          completion={completion}
-          dailyProblem={dailyProblem}
-          dominantTag={dominantTag}
-          focusMode={focusMode}
-          hardestUnsolved={hardestUnsolved}
-          launchCount={launchCount}
-          unsolvedCount={unsolvedProblems.length}
-          onDaily={() => openProblem(dailyProblem)}
-          onFocus={() => setFocusMode(current => !current)}
-          onHardest={() => openProblem(hardestUnsolved)}
-          onWarp={warpToUnsolved}
-        />
-
-        {view === "problems" && (
-          <motion.section
-            className="mb-10 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]"
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.45 }}
-          >
-            <div className="border border-border bg-surface/80 backdrop-blur p-5 md:p-6 overflow-hidden relative">
-              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand to-transparent" />
-              <div className="flex flex-wrap items-center gap-3 text-[10px] font-black uppercase tracking-widest text-text-secondary">
-                <span className="inline-flex items-center gap-2 text-brand">
-                  <Activity size={14} />
-                  Live Runtime
-                </span>
-                <span>{heartbeat.toLocaleTimeString()}</span>
-                <span className="inline-flex items-center gap-1">
-                  {[0, 1, 2, 3].map((bar) => (
-                    <span
-                      key={bar}
-                      className={`h-3 w-1 ${bar <= liveSignal ? "bg-brand" : "bg-border"}`}
-                    />
-                  ))}
-                </span>
-              </div>
-
-              <div className="mt-4 grid gap-4 sm:grid-cols-3">
-                <LiveStat icon={<Braces size={18} />} label="Problems" value={problems.length || "--"} />
-                <LiveStat icon={<Zap size={18} />} label="Solved" value={solvedCount} accent />
-                <LiveStat icon={<Cpu size={18} />} label="View" value={VIEW_LABELS[view]} />
-              </div>
-            </div>
-
-            <div className="border border-border bg-surface-elevated/80 backdrop-blur p-5 md:p-6">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <div className="label-bold text-text-secondary">Mission Progress</div>
-                  <div className="mt-2 text-4xl font-black italic tracking-normal text-brand">{completion}%</div>
+        {view === "profile" && (
+          <>
+            <motion.aside
+              className="mb-8 border border-border bg-surface-elevated/70 px-4 py-3 backdrop-blur md:px-5"
+              initial={{ opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35 }}
+            >
+              <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                <div className="flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-brand">
+                  <RadioTower size={15} className="animate-pulse" />
+                  Live Feed
                 </div>
-                <motion.div
-                  className="h-14 w-14 border border-brand/50 bg-brand/10 flex items-center justify-center text-brand"
-                  animate={{ rotate: [0, 4, -4, 0], scale: [1, 1.05, 1] }}
-                  transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
-                >
-                  <Sparkles size={24} />
-                </motion.div>
+                <div className="grid gap-2 text-[10px] font-bold uppercase tracking-widest text-text-secondary sm:grid-cols-2 lg:grid-cols-4">
+                  {liveFeed.map((item, index) => (
+                    <motion.span
+                      key={item}
+                      className="flex items-center gap-2"
+                      initial={{ opacity: 0, x: -8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: index * 0.05 }}
+                    >
+                      <span className="h-1.5 w-1.5 bg-brand shadow-[0_0_12px_rgba(207,247,94,0.9)]" />
+                      {item}
+                    </motion.span>
+                  ))}
+                </div>
               </div>
-              <div className="mt-5 h-2 bg-surface border border-border overflow-hidden">
-                <motion.div
-                  className="h-full bg-brand"
-                  initial={false}
-                  animate={{ width: `${completion}%` }}
-                  transition={{ type: "spring", stiffness: 90, damping: 18 }}
-                />
+            </motion.aside>
+
+            <MissionDeck
+              completion={completion}
+              dailyProblem={dailyProblem}
+              dominantTag={dominantTag}
+              focusMode={focusMode}
+              hardestUnsolved={hardestUnsolved}
+              launchCount={launchCount}
+              unsolvedCount={unsolvedProblems.length}
+              onDaily={() => openProblem(dailyProblem)}
+              onFocus={() => setFocusMode(current => !current)}
+              onHardest={() => openProblem(hardestUnsolved)}
+              onWarp={warpToUnsolved}
+            />
+
+            <motion.section
+              className="mb-10 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]"
+              initial={{ opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.45 }}
+            >
+              <div className="border border-border bg-surface/80 backdrop-blur p-5 md:p-6 overflow-hidden relative">
+                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand to-transparent" />
+                <div className="flex flex-wrap items-center gap-3 text-[10px] font-black uppercase tracking-widest text-text-secondary">
+                  <span className="inline-flex items-center gap-2 text-brand">
+                    <Activity size={14} />
+                    Live Runtime
+                  </span>
+                  <span>{heartbeat.toLocaleTimeString()}</span>
+                  <span className="inline-flex items-center gap-1">
+                    {[0, 1, 2, 3].map((bar) => (
+                      <span
+                        key={bar}
+                        className={`h-3 w-1 ${bar <= liveSignal ? "bg-brand" : "bg-border"}`}
+                      />
+                    ))}
+                  </span>
+                </div>
+
+                <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                  <LiveStat icon={<Braces size={18} />} label="Problems" value={problems.length || "--"} />
+                  <LiveStat icon={<Zap size={18} />} label="Solved" value={solvedCount} accent />
+                  <LiveStat icon={<Cpu size={18} />} label="View" value={VIEW_LABELS[view]} />
+                </div>
               </div>
-              <div className="mt-3 flex justify-between text-[10px] font-bold uppercase tracking-widest text-text-secondary">
-                <span>{solvedCount} cleared</span>
-                <span>{Math.max(problems.length - solvedCount, 0)} waiting</span>
+
+              <div className="border border-border bg-surface-elevated/80 backdrop-blur p-5 md:p-6">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <div className="label-bold text-text-secondary">Mission Progress</div>
+                    <div className="mt-2 text-4xl font-black italic tracking-normal text-brand">{completion}%</div>
+                  </div>
+                  <motion.div
+                    className="h-14 w-14 border border-brand/50 bg-brand/10 flex items-center justify-center text-brand"
+                    animate={{ rotate: [0, 4, -4, 0], scale: [1, 1.05, 1] }}
+                    transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+                  >
+                    <Sparkles size={24} />
+                  </motion.div>
+                </div>
+                <div className="mt-5 h-2 bg-surface border border-border overflow-hidden">
+                  <motion.div
+                    className="h-full bg-brand"
+                    initial={false}
+                    animate={{ width: `${completion}%` }}
+                    transition={{ type: "spring", stiffness: 90, damping: 18 }}
+                  />
+                </div>
+                <div className="mt-3 flex justify-between text-[10px] font-bold uppercase tracking-widest text-text-secondary">
+                  <span>{solvedCount} cleared</span>
+                  <span>{Math.max(problems.length - solvedCount, 0)} waiting</span>
+                </div>
               </div>
-            </div>
-          </motion.section>
+            </motion.section>
+          </>
         )}
 
         <AnimatePresence mode="wait">
@@ -317,6 +329,22 @@ export default function App() {
                 quiz={selectedQuiz} 
                 username={username} 
                 onBack={() => setView("quiz")} 
+              />
+            </motion.div>
+          )}
+
+          {view === "labs" && (
+            <motion.div
+              key="labs"
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -24 }}
+            >
+              <Labs
+                username={username}
+                problems={problems}
+                activeFeature={activeLabFeature}
+                onOpenProblem={(id) => handleSelectProblem(id)}
               />
             </motion.div>
           )}

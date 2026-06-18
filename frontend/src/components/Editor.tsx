@@ -185,10 +185,7 @@ export default function Editor({ problem, username, onSolved }: EditorProps) {
                   onChange={(e) => setLanguage(e.target.value)}
                   className="bg-transparent border-none focus:outline-none font-bold text-brand uppercase cursor-pointer"
                 >
-                  <option value="python" className="bg-surface text-text-primary">Python 3</option>
-                  <option value="c" className="bg-surface text-text-primary">C (GCC)</option>
-                  <option value="cpp" className="bg-surface text-text-primary">C++ (G++)</option>
-                  <option value="java" className="bg-surface text-text-primary">Java</option>
+                  <option value="javascript" className="bg-surface text-text-primary">JavaScript</option>
                 </select>
               </div>
             </div>

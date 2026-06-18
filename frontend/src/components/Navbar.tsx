@@ -6,9 +6,28 @@ interface NavbarProps {
   setView: (view: any) => void;
   username: string;
   onLogout: () => void;
+  onFeatureSelect: (feature: string) => void;
 }
 
-export default function Navbar({ view, setView, username, onLogout }: NavbarProps) {
+const featureLinks = [
+  ["mentor", "AI Mentor"],
+  ["battle", "Battle"],
+  ["streak", "Streak Garden"],
+  ["bug", "Bug Hunt"],
+  ["interview", "Interview"],
+  ["meme", "Memes"],
+  ["escape", "Escape Room"],
+  ["peer", "Peer Challenge"],
+  ["replay", "Replay"],
+  ["badges", "Badges"],
+  ["learning", "Learning Path"],
+  ["mystery", "Mystery Box"],
+  ["team", "Team League"],
+  ["resume", "Resume Skills"],
+  ["voice", "Voice Assistant"],
+];
+
+export default function Navbar({ view, setView, username, onLogout, onFeatureSelect }: NavbarProps) {
   const [solvedCount, setSolvedCount] = useState(0);
 
   useEffect(() => {
@@ -61,6 +80,18 @@ export default function Navbar({ view, setView, username, onLogout }: NavbarProp
             >
               Leaderboard
             </button>
+            <button
+              onClick={() => onFeatureSelect("overview")}
+              className={`${view === "labs" ? "text-text-primary border-b-2 border-brand" : "hover:text-text-primary"} py-2 transition-all`}
+            >
+              Labs
+            </button>
+            <button
+              onClick={() => setView("profile")}
+              className={`${view === "profile" ? "text-text-primary border-b-2 border-brand" : "hover:text-text-primary"} py-2 transition-all`}
+            >
+              Profile
+            </button>
           </div>
         </div>
 
@@ -84,6 +115,21 @@ export default function Navbar({ view, setView, username, onLogout }: NavbarProp
             <LogOut size={15} />
           </button>
           <div className="w-10 h-10 bg-gradient-to-br from-brand to-[#7C9D2D] border border-border shadow-[4px_4px_0px_#262626]"></div>
+        </div>
+      </div>
+      <div className="border-t border-border bg-surface-elevated/80">
+        <div className="container mx-auto px-4 md:px-8 py-2">
+          <div className="flex gap-2 overflow-x-auto pb-1 text-[10px] font-black uppercase tracking-widest text-text-secondary">
+            {featureLinks.map(([feature, label]) => (
+              <button
+                key={feature}
+                onClick={() => onFeatureSelect(feature)}
+                className="shrink-0 border border-border bg-surface px-3 py-2 transition-colors hover:border-brand hover:text-brand"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </nav>

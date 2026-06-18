@@ -6,5 +6,7 @@ coverage/
 *.log
 *.db
 tmp_*
+backend/tmp/
+backend/data/
 .env*
 !.env.example
